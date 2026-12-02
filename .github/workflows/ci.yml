@@ -123,7 +123,7 @@ jobs:
     needs: windows-build
     runs-on: windows-latest
     env:
-      V_ASSET: v-e7bb21c-windows.zip # the V of .v-version, minted by blobly_net's scripts/mint_windows_v.sh
+      V_ASSET: v-26dcf9e-windows.zip # the V of .v-version, minted by blobly_net's scripts/mint_windows_v.sh
     steps:
       - uses: actions/checkout@v4
 
