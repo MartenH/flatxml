@@ -296,6 +296,73 @@ fn test_an_ordered_aggregation_in_two_documents() {
 	assert m.root().kids().map(it.text()) == ['1', '2']
 }
 
+fn test_an_ordered_aggregation_alike_in_every_document_is_one_list() {
+	rules := 'r s key=@id merge ordered\ns v single merge'
+	// the same children in the same order: merged by key, in the order written, not by key
+	same := merged({
+		'a.xml': '<r><s id="b"><v>1</v></s><s id="a"/></r>'
+		'b.xml': '<r><s id="b"/><s id="a"><v>2</v></s></r>'
+		'c.xml': '<r><s id="b"/><s id="a"/></r>'
+	}, rules)
+	assert same.problems.len == 0
+	assert names_of(same.root()) == ['s:b', 's:a']
+	assert same.root().kids().map(it.fragment_count()) == [3, 3]
+	assert same.root().child('s', 'a').child('v', '').text() == '2'
+	// what differs below a child is its own problem, not the list's
+	differs := merged({
+		'a.xml': '<r><s id="b"><v>1</v></s></r>'
+		'b.xml': '<r><s id="b"><v>2</v></s></r>'
+	}, rules)
+	assert kinds(differs) == [.value_differs]
+	// another order, a child more, a child less, a list written twice: those of the first
+	// document, the others reported
+	for other in ['<s id="a"/><s id="b"/>', '<s id="b"/><s id="a"/><s id="c"/>', '<s id="b"/>',
+		'<s id="b"/><s id="a"/><s id="b"/><s id="a"/>'] {
+		m := merged({
+			'a.xml': '<r><s id="b"/><s id="a"/></r>'
+			'b.xml': '<r>${other}</r>'
+		}, rules)
+		assert kinds(m) == [.ordered_split], other
+		assert names_of(m.root()) == ['s:b', 's:a'], other
+		assert m.root().kids().all(it.fragment_count() == 1), other
+		assert m.problems[0].at.len == 1 + other.count('<s '), other
+	}
+	// one key under two names is not the same child
+	renamed := merged({
+		'a.xml': '<r><s id="b"/></r>'
+		'b.xml': '<r><t id="b"/></r>'
+	}, 'r s,t key=@id merge ordered')
+	assert kinds(renamed) == [.ordered_split]
+	// keys compared ignoring case are the same keys: one child, whose attribute differs
+	folded := merged({
+		'a.xml': '<r><s id="B"/></r>'
+		'b.xml': '<r><s id="b"/></r>'
+	}, '!fold\n' + rules)
+	assert kinds(folded) == [.value_differs]
+	assert folded.root().kids().map(it.fragment_count()) == [2]
+	// a rule that does not merge has no child in two documents, alike or not
+	apart := merged({
+		'a.xml': '<r><s id="b"/></r>'
+		'b.xml': '<r><s id="b"/></r>'
+	}, 'r s key=@id ordered')
+	assert kinds(apart) == [.ordered_split]
+}
+
+fn test_an_ordered_aggregation_alike_with_children_without_a_key() {
+	files := {
+		'a.xml': '<r><s id="b"/><s/></r>'
+		'b.xml': '<r><s id="b"/><s/></r>'
+	}
+	// a child without a key is one of its own in each document: two lists
+	own := merged(files, 'r s key=@id keyless=quiet merge ordered')
+	assert kinds(own) == [.ordered_split]
+	assert own.root().child_count() == 2
+	// as the child of the empty key it is the same child in both
+	empty := merged(files, 'r s key=@id keyless=empty merge ordered')
+	assert empty.problems.len == 0
+	assert empty.root().kids().map(it.fragment_count()) == [2, 2]
+}
+
 fn test_more_children_than_allowed() {
 	m := merged({
 		'a.xml': '<r><s>1</s><s>2</s></r>'

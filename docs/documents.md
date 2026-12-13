@@ -60,7 +60,9 @@ annotations are kept for that), but none is needed.
      fragment of the parent are one child (with `merge`; without, the second is a collision);
    - **each**: every occurrence is a child of its own. A child no rule names is of this kind.
 
-   A keyed or each rule can be **ordered** (all its children from one file, kept as written) and
+   A keyed or each rule can be **ordered** (its children kept as written, all from one file; or,
+   where a keyed rule merges, from files that each give the same children, by name and key, in
+   the same order, which are then merged like any keyed children) and
    have a **max**, both over all the names it holds together. Keys are compared as written or, for
    the whole set, ignoring ASCII case, and the set can name attributes whose values may differ.
    Paths compile once to name ids. An element's identity is the path of keys from the root, the
@@ -133,7 +135,8 @@ annotations are kept for that), but none is needed.
    key is a read of up to 16 children or one hash probe, and a node by its key path one probe
    per key. What the rules forbid is a `Problem` with every node involved, so every file and
    line: a collision, a key used in its scope already (under another parent or name), an
-   ordered aggregation in two files, too many children, two fragments whose text (all of it,
+   ordered aggregation in two files that do not give the same children in the same order (or
+   in two files at all, where its rule does not merge by key), too many children, two fragments whose text (all of it,
    where it is mixed with elements) or an attribute differ, one key under two names in one
    aggregation (or roots named differently), a child without its key. The view keeps the
    first (in the set's order, then document order), and what it leaves out is in the problem,
