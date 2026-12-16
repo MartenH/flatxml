@@ -644,6 +644,13 @@ fn test_theirs_can_be_taken_at_each_conflict() {
 	assert n.conflicts.map(it.kind) == p.conflicts.map(it.kind)
 }
 
+// Asked is the conflicts a merge asks about: a heap object, so a callback can add to it.
+@[heap]
+struct Asked {
+mut:
+	list []Conflict
+}
+
 fn test_a_removal_of_theirs_takes_all_ours_changed_in_what_goes() {
 	base := {
 		'a.xml': '<r><s id="1"><o id="x"><v>1</v></o><o id="y"><v>2</v></o><o id="z"><v>3</v></o></s><s id="2"><v>a</v></s></r>'
@@ -654,7 +661,7 @@ fn test_a_removal_of_theirs_takes_all_ours_changed_in_what_goes() {
 	theirs := {
 		'a.xml': '<r><s id="2"><v>a</v></s></r>'
 	}
-	mut asked := &Refusals{}
+	mut asked := &Asked{}
 	out, m := merged3_taking(base, ours, theirs, m3_rules, fn [mut asked] (c Conflict) bool {
 		asked.list << c
 		return true
@@ -729,7 +736,7 @@ fn test_taking_theirs_everywhere_leaves_no_conflict() {
 				theirs[k].id = ''
 			}
 		}
-		mut seen := &Refusals{}
+		mut seen := &Asked{}
 		out, m := merged3_taking(model_files(base), model_files(ours), model_files(theirs), m3p_rules, fn [mut seen] (c Conflict) bool {
 			seen.list << c
 			return true

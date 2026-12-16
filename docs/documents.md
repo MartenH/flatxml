@@ -46,7 +46,9 @@ annotations are kept for that), but none is needed.
    that the names alone did not. A rule is one of three kinds:
    - **keyed**: the key is the texts at one or more paths below the child (`NAME`, `ITEM/ID`,
      `@id`, `ITEM/@id`, or the child's own text: `.`, its text beside its children without the
-     indentation, absent when it has none), or what a callback returns, where paths cannot say it.
+     indentation, absent when it has none), or, where paths cannot say it, what a callback
+     (`key_fn`) or an object (`keyer`, a `Keyer`) returns. A callback that captures holds what it
+     captures until the program ends, wherever the rules go; a keyer goes with the rules.
      A part ending in `+` reads every element at its path, in order, its text or attribute (''
      where the attribute is absent, so the number and order of the elements count), joined with a
      separator text cannot hold (`REFS/REF+`); a key is shown with its parts joined by `,` and the
@@ -74,7 +76,7 @@ annotations are kept for that), but none is needed.
    the child's own text (`key=.,@kind`), which no element name can spell either. `format_rules`
    writes a rule set back as that text. Read back, it is the same set, but for spellings that
    compile alike, each written as one: the parent '' as `*`, no child names or [''] as `*` (read
-   back as [`*`]), and the key part '' as `.`. A key function cannot be written and is refused; the
+   back as [`*`]), and the key part '' as `.`. A key function or keyer cannot be written and is refused; the
    classifier is not written, and is given to the set read back. A schema's annotations can be read
    into rules, by the caller that knows what they mean.
 
@@ -325,8 +327,9 @@ Round trips, which need no oracle:
    follows in theirs, and a new element goes to the base's file named like the file it comes from.
    No change of either side is dropped without a conflict: theirs's changes below a node ours
    copied into another file are conflicts, and a node theirs would copy into another file stays
-   where it is when ours changed something below it (`ApplyOptions.across`). A patch is the same
-   thing: the changes from A to B made on C is the merge of C (ours) and B (theirs) on A.
+   where it is when ours changed something below it (merge3's own rule, `Stays`, while theirs is
+   applied). A patch is the same thing: the changes from A to B made on C is the merge of C (ours)
+   and B (theirs) on A.
    Verified: 300 random models in two files, each group edited by ours, by theirs, by both alike,
    by both differently, or in its mixed text by both (an element put before a child on one side,
    the text after it changed on the other), and a child moved from one group to another by one

@@ -172,6 +172,62 @@ fn test_keys_of_several_parts_attributes_and_callbacks() {
 		]
 	}) or { panic(err) }
 	assert names_of(m.root()) == ['e:X', 'e:Y']
+	mut upper := &UpperKeys{}
+	by_object := s.merge(RuleSet{
+		rules: [
+			Rule{
+				parent:   'r'
+				children: ['e']
+				keyer:    Keyer(upper)
+				merge:    true
+			},
+		]
+	}) or { panic(err) }
+	assert names_of(by_object.root()) == ['e:X', 'e:Y']
+	assert upper.asked > 0
+	// one way of keying a rule
+	for bad in [
+		Rule{
+			parent:   'r'
+			children: ['e']
+			keyer:    Keyer(upper)
+			key:      ['v/t']
+		},
+		Rule{
+			parent:   'r'
+			children: ['e']
+			keyer:    Keyer(upper)
+			key_fn:   fn (n Node) ?string {
+				return none
+			}
+		},
+		Rule{
+			parent:   'r'
+			children: ['e']
+			keyer:    Keyer(upper)
+			single:   true
+		},
+	] {
+		if _ := s.merge(RuleSet{ rules: [bad] }) {
+			assert false
+		}
+	}
+	if _ := format_rules(RuleSet{ rules: [Rule{ parent: 'r', keyer: Keyer(upper) }] }) {
+		assert false
+	}
+}
+
+// UpperKeys keys an element by its v/t text in upper case, counting what it is asked.
+struct UpperKeys {
+mut:
+	asked int
+}
+
+fn (u &UpperKeys) key(n Node) ?string {
+	mut me := unsafe { u }
+	me.asked++
+	t := n.at('v/t').text()
+	return if t == '' { none } else { t.to_upper() }
 }
 
 fn test_children_no_rule_names_are_each_their_own() {
