@@ -488,4 +488,8 @@ expat in both modes and writes them back (each is itself, in every write mode), 
 
 ## Licence
 
-MIT. No third-party schema or document is included.
+MIT, see [LICENSE](LICENSE). No third-party schema or document is included.
+
+`flatxml/xsd/unicode.v` is generated from the Unicode Character Database 15.0.0, © Unicode, Inc.,
+under the Unicode licence ([UNICODE-LICENSE.txt](flatxml/xsd/UNICODE-LICENSE.txt)). The notice is in
+the library folder, so a project that vendors the folder carries it too.
